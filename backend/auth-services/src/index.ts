@@ -38,7 +38,7 @@ app.use("/api",router)
 
 app.use(errorMiddleware);
 const authServerE2E = app.listen(PORT, () => {
-  console.log(`Server running in ${process.env.NODE_ENV} mode on port ${PORT}`);
+  console.log(`Auth Services Server running in ${process.env.NODE_ENV} mode on port ${PORT}`);
   console.log(`Swagger running in http://localhost:${PORT}/docs`);
 });
 authServerE2E.on("error", (err) => {

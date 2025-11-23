@@ -8,13 +8,15 @@ datasource db {
 }
 
 model images {
-  id      String  @id @default(auto()) @map("_id") @db.ObjectId
-  file_id String
-  url     String
-  userId  String? @unique @db.ObjectId
-  shopId  String? @unique @db.ObjectId
-  users   users?  @relation(fields: [userId], references: [id])
-  shops   shops?  @relation(fields: [shopId], references: [id])
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  file_id    String
+  url        String
+  userId     String?   @unique @db.ObjectId
+  shopId     String?   @unique @db.ObjectId
+  users      users?    @relation(fields: [userId], references: [id])
+  shops      shops?    @relation(fields: [shopId], references: [id])
+  products   products? @relation(fields: [productsId], references: [id])
+  productsId String?   @db.ObjectId
 }
 
 model users {
@@ -45,42 +47,99 @@ model shops {
   reviews       shopreviews[]
 
   // **The Foreign Key** (linking to sellers.id)
-  sellerId      String        @unique @db.ObjectId 
-  
-  // **The Inverse Relation** (linking back to the seller)
-  seller        sellers?      @relation(fields: [sellerId], references: [id])
+  sellerId String @unique @db.ObjectId
 
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  // **The Inverse Relation** (linking back to the seller)
+  seller sellers? @relation(fields: [sellerId], references: [id])
+
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  products  products[]
 }
 
 model shopreviews {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  userId    String   @db.ObjectId
-  user      users    @relation(fields: [userId], references: [id])
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String @db.ObjectId
+  user   users  @relation(fields: [userId], references: [id])
 
   rating    Float
   reviews   String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  shopsId   String?  @db.ObjectId
-  shops     shops?   @relation(fields: [shopsId], references: [id])
+  shopsId String? @db.ObjectId
+  shops   shops?  @relation(fields: [shopsId], references: [id])
 }
 
 // FIX APPLIED: Removed redundant 'shopid' and 'shopsId'. The link is handled by the 'shops' model.
 model sellers {
-  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  id           String  @id @default(auto()) @map("_id") @db.ObjectId
   name         String
   phone_number String
-  email        String   @unique
+  email        String  @unique
   password     String?
   stripeId     String?
   country      String
-  
-  // **The Relation Field** (Prisma handles the link via shops.sellerId)
-  shop         shops? 
 
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  // **The Relation Field** (Prisma handles the link via shops.sellerId)
+  shop shops?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model site_config {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  categories    String[]
+  subCategories Json
+}
+
+model discount_codes {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  public_name   String
+  discountType  String
+  discountValue Float
+  discountCode  String   @unique
+  sellerId      String   @db.ObjectId
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+enum productStatus {
+  Active
+  Pending
+  Draft
+}
+
+model products {
+  id                    String        @id @default(auto()) @map("_id") @db.ObjectId
+  title                 String
+  slug                  String        @unique
+  category              String
+  subCategory           String
+  short_description     String
+  detailed_description  String
+  images                images[]
+  video_url             String?
+  tags                  String[]
+  brand                 String?
+  colors                String[]
+  sizes                 String[]
+  starting_date         DateTime?
+  ending_date           DateTime?
+  stock                 Int
+  sale_price            Float
+  regular_price         Float
+  ratings               Float         @default(5)
+  warranty              String?
+  custom_specifications Json?
+  custom_properties     Json
+  isDeleted             Boolean       @default(false)
+  cashonDelivery        String?
+  discount_codes        String[]      @db.ObjectId
+  status                productStatus @default(Active)
+  deletedAt             DateTime?
+  createdAt             DateTime      @default(now())
+  shopId                String        @db.ObjectId
+  shop                  shops         @relation(fields: [shopId], references: [id])
 }

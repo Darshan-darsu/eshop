@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "common-ui/dist/index.css";
 import Providers from "./providers";
 import { Poppins} from "next/font/google";
+
 
 export const metadata: Metadata = {
   title: "E Shop Seller",

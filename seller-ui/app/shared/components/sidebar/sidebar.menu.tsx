@@ -7,7 +7,7 @@ interface props {
 const SidebarMenu = ({title,children}:props) => {
   return (
     <div className='block'>
-        <h3 className='text-xs tracking-[0.04rem] pl-1'>{title}</h3>
+        <h3 className='text-sm tracking-[0.04rem] pl-1 text-[#ccc]'>{title}</h3>
         {children}
     </div>
   )
