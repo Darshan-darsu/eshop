@@ -385,7 +385,6 @@ export const getSeller = async (
   next: NextFunction
 ) => {
   try {
-    console.log(req,'req')
     const seller = await req.seller;
     res.status(201).json({ seller, success: true });
   } catch (error) {

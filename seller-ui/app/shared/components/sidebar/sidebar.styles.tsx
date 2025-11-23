@@ -106,21 +106,17 @@ export const Header = styled.div`
  */
 export const Body = styled.div`
     flex-grow: 1; /* Allows the body to take up all available space */
-    padding: 10px 0;
+    padding: 6px 0;
     overflow-y: auto; /* Allows only the body content to scroll */
 
     // Example item styling
     & > a, & > div {
         display: block;
-        padding: 12px 20px;
+        padding: 12px;
         text-decoration: none;
         color: ${TEXT_COLOR};
         transition: background-color 0.2s;
         cursor: pointer;
-        
-        &:hover {
-            background-color: #f0f0f0;
-        }
     }
     
     & > .active {

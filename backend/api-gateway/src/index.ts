@@ -8,6 +8,7 @@ import cookieParser from "cookie-parser";
 import path from "path";
 
 import {errorMiddleware}  from "@eshop/common";
+import intializeConfig from "./libs/initializeSiteConfig";
 
 
 
@@ -18,8 +19,11 @@ dotenv.config({ path: envFile });
 
 // Env variables
 const authServiceProxy = process.env.AUTH_SERVICE ?? "http://localhost:5001";
+const ProductProxy =
+  process.env.PRODUCT_SERVICE ?? "http://localhost:5002";
 const authServicE2EeProxy =
-  process.env.AUTH_SERVICEE2E ?? "http://localhost:5002";
+  process.env.AUTH_SERVICEE2E ?? "http://localhost:5003";
+
 const PORT = parseInt(process.env.PORT ?? "3000", 10);
 
 // App
@@ -55,17 +59,26 @@ app.get("/gateway-health", (_req, res) => {
   res.send({ message: "Welcome to api gateways" });
 });
 
-app.use("/", proxy(authServiceProxy));
+
 app.use("/authe", proxy(authServicE2EeProxy));
+app.use("/product", proxy(ProductProxy));
+app.use("/", proxy(authServiceProxy));
+
 
 
 
 // Server
 app.listen(PORT, () => {
   console.log(
-    `Server running in ${
+    `Api Gateway Server running in ${
       process.env.NODE_ENV ?? "development"
     } mode on port ${PORT}`
   );
-  console.log(`Environment file loaded: ${envFile}`);
+    try {
+      intializeConfig();
+      console.log("Site config initialzed successfully")
+    
+  } catch (error) {
+    console.log("Failed to initialize site config",error)
+  }
 });
